@@ -1,0 +1,30 @@
+{
+  "name": "patchzero-local",
+  "version": "1.0.0",
+  "description": "Zero-dependency local AI-generated code scanner, health scorer, and surgical fix prompt generator.",
+  "type": "module",
+  "main": "./src/scanner.js",
+  "bin": {
+    "patchzero": "./bin/patchzero.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node ./bin/patchzero.js --file ./examples/buggy-ai-app.js",
+    "demo:prompt": "node ./bin/patchzero.js --file ./examples/buggy-ai-app.js --format prompt"
+  },
+  "keywords": [
+    "ai-code-scanner",
+    "vibe-coding",
+    "static-analysis",
+    "security-scanner",
+    "prompt-generator",
+    "cli",
+    "zero-dependency",
+    "patchzero"
+  ],
+  "author": "OneSourceLab",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
