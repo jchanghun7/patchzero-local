@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PatchZero Local — Free Live AI Code Security Demo</title>
+  <meta name="description" content="Scan vibe-coded AI apps for critical security bugs locally in your browser. Zero uploads, instant 0-100 Health Score." />
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #111114;
+      --bg-panel: #141418;
+      --bg-input: #0c0c0f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(99, 102, 241, 0.16), transparent 70%),
+        radial-gradient(600px 320px at 85% 10%, rgba(16, 185, 129, 0.08), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 4px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+    }
+
+    .badge-live {
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.28);
+      background: var(--emerald-soft);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #c7d2fe;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      max-width: 640px;
+      margin: 0 auto 18px;
+    }
+
+    .trust-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Main Demo Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 44px;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .window-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-right: 4px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: #1c1c22;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #ffffff;
+      box-shadow: 0 2px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #7477f6 0%, #5b52ee 100%);
+      border-color: rgba(165, 180, 252, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #ffffff;
+    }
+
+    .editor-wrap {
+      position: relative;
+      background: var(--bg-input);
+    }
+
+    #codeInput {
+      width: 100%;
+      min-height: 410px;
+      padding: 16px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      color: #e4e4e7;
+      font-family: var(--font-mono);
+      font-size: 12.8px;
+      line-height: 1.62;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    #codeInput::placeholder {
+      color: var(--text-dim);
+    }
+
+    .editor-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    /* 6-Rule Status Bar */
+    .rules-strip {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .rule-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .rule-pill.hit-critical {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--red-soft);
+      color: #fca5a5;
+    }
+
+    .rule-pill.hit-high {
+      border-color: rgba(249, 115, 22, 0.45);
+      background: var(--orange-soft);
+      color: #fdba74;
+    }
+
+    .rule-pill.hit-medium {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: var(--amber-soft);
+      color: #fcd34d;
+    }
+
+    .rule-pill.clean {
+      border-color: rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.08);
+      color: #6ee7b7;
+    }
+
+    /* Score Panel */
+    .score-box {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      width: 116px;
+      height: 116px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 9;
+    }
+
+    .gauge-fg {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 289.03;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-score {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .gauge-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    .score-meta {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .grade-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .grade-badge {
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .score-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .sev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sev-tile {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .sev-count {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .sev-name {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .c-critical { color: var(--red); }
+    .c-high { color: var(--orange); }
+    .c-medium { color: var(--amber); }
+    .c-clean { color: var(--emerald); }
+
+    /* Findings List */
+    .findings-list {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .finding-item {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+    }
+
+    .finding-item.sev-critical { border-left-color: var(--red); }
+    .finding-item.sev-high { border-left-color: var(--orange); }
+    .finding-item.sev-medium { border-left-color: var(--amber); }
+
+    .finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .finding-id-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sev-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sev-tag.critical { background: var(--red-soft); color: #fca5a5; }
+    .sev-tag.high { background: var(--orange-soft); color: #fdba74; }
+    .sev-tag.medium { background: var(--amber-soft); color: #fcd34d; }
+
+    .line-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .finding-snippet {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      color: #fca5a5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 6px 0;
+    }
+
+    .finding-desc {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .finding-fix {
+      font-size: 12px;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .pro-teaser-bar {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.1), rgba(16, 185, 129, 0.06));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #c7d2fe;
+    }
+
+    .pro-teaser-bar a {
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Pro Comparison Section */
+    .pro-section {
+      border-radius: 20px;
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      background:
+        radial-gradient(600px 260px at 50% 0%, rgba(99, 102, 241, 0.16), transparent 70%),
+        var(--bg-elevated);
+      padding: 32px 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .pro-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 26px;
+    }
+
+    .pro-header h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .pro-header p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tier-card {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      background: rgba(9, 9, 11, 0.55);
+      border: 1px solid var(--border);
+    }
+
+    .tier-card.pro {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.12) 0%, rgba(17, 17, 20, 0.9) 100%);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .tier-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .tier-price {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .tier-card.pro .tier-price {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .check {
+      color: var(--emerald);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .plus {
+      color: #a5b4fc;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .cta-pro {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid rgba(165, 180, 252, 0.55);
+      box-shadow: 0 8px 28px rgba(79, 70, 229, 0.42);
+    }
+
+    .cta-pro:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(79, 70, 229, 0.55);
+    }
+
+    .cta-gh {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .cta-gh:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 44px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .eco-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .eco-links a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V5l-8-3z"/>
+            <path d="M13 7l-4 6h4l-1 4 4-6h-4l1-4z"/>
+          </svg>
+        </span>
+        <span>PatchZero Local</span>
+        <span class="badge badge-live"><span class="dot"></span><span data-i18n="navBadge">Free Live Demo</span></span>
+      </div>
+      <div class="nav-actions">
+        <span class="badge" data-i18n="navPrivacy">100% Browser-Local · Zero Upload</span>
+        <div class="lang-toggle" role="group" aria-label="Language Switch">
+          <button type="button" class="lang-btn active" id="btnLangEn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" id="btnLangKr" data-lang="kr">KR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow" data-i18n="heroEyebrow">Zero-Install Browser Scanner · Powered by PatchZero Engine</div>
+      <h1 data-i18n="heroTitle">Your AI got you 80% there.<br/>Scan the broken 20% instantly.</h1>
+      <p data-i18n="heroSub">Paste any AI-generated ("vibe-coded") snippet below to run 6 core security &amp; runtime checks right in your browser. Nothing ever leaves your device.</p>
+      <div class="trust-row">
+        <span class="badge" data-i18n="trust1">6 Core Free Rules Live</span>
+        <span class="badge" data-i18n="trust2">0–100 Health Score</span>
+        <span class="badge" data-i18n="trust3">0 External API Calls</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive Code Scanner">
+      <!-- Left: Code Input -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span data-i18n="editorTitle">Source Code Input</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnLoadVuln" data-i18n="btnLoadVuln">⚡ Load Vulnerable AI Code</button>
+            <button type="button" class="btn" id="btnLoadClean" data-i18n="btnLoadClean">✓ Clean Sample</button>
+            <button type="button" class="btn" id="btnClear" data-i18n="btnClear">Clear</button>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea id="codeInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Code to scan"></textarea>
+        </div>
+
+        <div class="rules-strip" id="rulesStrip" aria-label="Active 6 Free Scan Rules"></div>
+
+        <div class="editor-footer">
+          <span id="editorStats">0 lines · 0 chars</span>
+          <span data-i18n="editorHint">Real-time scan runs automatically as you type or paste.</span>
+        </div>
+      </div>
+
+      <!-- Right: Score & Findings -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="reportTitle">Live Security &amp; Health Report</div>
+          <span class="badge" id="ruleCoverageBadge">6 / 24 Rules Active</span>
+        </div>
+
+        <div class="score-box">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 116 116" aria-hidden="true">
+              <circle class="gauge-bg" cx="58" cy="58" r="46"></circle>
+              <circle class="gauge-fg" id="gaugeCircle" cx="58" cy="58" r="46"></circle>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-score" id="scoreValue">100</div>
+              <div class="gauge-label">/ 100</div>
+            </div>
+          </div>
+
+          <div class="score-meta">
+            <div class="grade-row">
+              <strong data-i18n="healthLabel">Health Score</strong>
+              <span class="grade-badge" id="gradeBadge">Grade A</span>
+            </div>
+            <p class="score-summary" id="scoreSummary"></p>
+            <div class="sev-grid">
+              <div class="sev-tile">
+                <div class="sev-count c-critical" id="cntCritical">0</div>
+                <div class="sev-name">Critical</div>
+              </div>
+              <div class="sev-tile">
+                <div class="sev-count c-high" id="cntHigh">0</div>
+                <div class="sev-name">High</div>
+              </div>
+              <div class="sev-tile">
+                <div class="sev-count c-medium" id="cntMedium">0</div>
+                <div class="sev-name">Medium</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="findings-list" id="findingsList"></div>
+
+        <div class="pro-teaser-bar">
+          <span data-i18n="teaserText">Want 18 more deep rules + 15 AI outage rescue playbooks?</span>
+          <a href="#pro-upgrade" data-i18n="teaserLink">Compare Pro ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pro Edition Upgrade Comparison Card -->
+    <section class="pro-section" id="pro-upgrade" aria-label="Pro Edition Upgrade Comparison">
+      <div class="pro-header">
+        <h2 data-i18n="proTitle">Upgrade to PatchZero Local Pro</h2>
+        <p data-i18n="proSub">Unlock the full 5-in-1 offline rescue studio — deep vulnerability audits, emergency AI bug fixes, safe patch diffs, and custom AI guardrails with zero monthly subscription.</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="tier-card">
+          <div class="tier-head">
+            <span class="tier-name" data-i18n="freeTierName">Free Live Demo &amp; OSS CLI</span>
+            <span class="tier-price" data-i18n="freeTierPrice">Free · MIT</span>
+          </div>
+          <ul class="feature-list">
+            <li><span class="check">✓</span><span data-i18n="freeF1">6 Core Rules in Browser Live Demo (20 rules in local Node.js CLI)</span></li>
+            <li><span class="check">✓</span><span data-i18n="freeF2">Instant 0–100 Health Score &amp; Severity Breakdown</span></li>
+            <li><span class="check">✓</span><span data-i18n="freeF3">100% Local &amp; Offline Execution (Zero Cloud Uploads)</span></li>
+            <li><span class="check">✓</span><span data-i18n="freeF4">Basic Markdown Fix Prompt Export (CLI)</span></li>
+          </ul>
+        </div>
+
+        <div class="tier-card pro">
+          <div class="tier-head">
+            <span class="tier-name" data-i18n="proTierName">PatchZero Local Pro (5-in-1 Studio)</span>
+            <span class="tier-price" data-i18n="proTierPrice">One-Time · No Sub</span>
+          </div>
+          <ul class="feature-list">
+            <li><span class="plus">★</span><span data-i18n="proF1"><strong>+18 Deep Scan Rules (24 Total)</strong> — SQLi, Shell Injection, TLS Bypass, React useEffect Loops, .env Leaks &amp; more</span></li>
+            <li><span class="plus">★</span><span data-i18n="proF2"><strong>15 AI App Failure Emergency Rescue</strong> — Instant root-cause playbooks for hydration, CORS, auth, DB &amp; deploy crashes</span></li>
+            <li><span class="plus">★</span><span data-i18n="proF3"><strong>Before / After Safe Patch Code</strong> — Copy-paste production-ready secure replacements for every finding</span></li>
+            <li><span class="plus">★</span><span data-i18n="proF4"><strong>AI Guardrail Builder</strong> — Generate .cursorrules / CLAUDE.md / system prompts so AI stops repeating bugs</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="cta-btn cta-pro" href="https://ctee.kr/place/onesourcelab" target="_blank" rel="noopener noreferrer">
+          <span>🇰🇷 Get PatchZero Local Pro (KR · CTEE)</span>
+        </a>
+        <a class="cta-btn cta-gh" href="https://github.com/jchanghun7/patchzero-local" target="_blank" rel="noopener noreferrer">
+          <span>⭐ Star on GitHub (Free CLI)</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>MIT © 2026 OneSource Lab · PatchZero Local</div>
+      <div class="eco-links">
+        <a href="https://github.com/jchanghun7/onesource-studio" target="_blank" rel="noopener noreferrer">onesource-studio</a>
+        <a href="https://github.com/jchanghun7/cashflow-local" target="_blank" rel="noopener noreferrer">cashflow-local</a>
+        <a href="https://github.com/jchanghun7/quoteflow-local" target="_blank" rel="noopener noreferrer">quoteflow-local</a>
+        <a href="https://github.com/jchanghun7/patchzero-local" target="_blank" rel="noopener noreferrer">patchzero-local</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var I18N = {
+        en: {
+          navBadge: 'Free Live Demo',
+          navPrivacy: '100% Browser-Local · Zero Upload',
+          heroEyebrow: 'Zero-Install Browser Scanner · Powered by PatchZero Engine',
+          heroTitle: 'Your AI got you 80% there.<br/>Scan the broken 20% instantly.',
+          heroSub: 'Paste any AI-generated ("vibe-coded") snippet below to run 6 core security & runtime checks right in your browser. Nothing ever leaves your device.',
+          trust1: '6 Core Free Rules Live',
+          trust2: '0–100 Health Score',
+          trust3: '0 External API Calls',
+          editorTitle: 'Source Code Input',
+          btnLoadVuln: '⚡ Load Vulnerable AI Code',
+          btnLoadClean: '✓ Clean Sample',
+          btnClear: 'Clear',
+          editorPlaceholder: '// Paste your AI-generated JS / TS / React / Firestore rules here...\n// Or click "Load Vulnerable AI Code" above to test all 6 core rules.',
+          editorHint: 'Real-time scan runs automatically as you type or paste.',
+          reportTitle: 'Live Security & Health Report',
+          ruleCoverage: '6 / 24 Rules Active',
+          healthLabel: 'Health Score',
+          summaryEmpty: 'Paste code or load the vulnerable AI sample to inspect security risks.',
+          summaryClean: 'All 6 core browser rules passed with zero findings.',
+          summaryIssues: '{n} issue(s) detected across {r} core rule(s). Fix critical items before deploying.',
+          emptyTitle: 'No vulnerabilities detected',
+          emptySub: 'Your snippet passed all 6 core free rules. Try the vulnerable sample or run the full CLI / Pro Studio for 24 deep checks.',
+          teaserText: 'Want 18 more deep rules + 15 AI outage rescue playbooks?',
+          teaserLink: 'Compare Pro ↓',
+          proTitle: 'Upgrade to PatchZero Local Pro',
+          proSub: 'Unlock the full 5-in-1 offline rescue studio — deep vulnerability audits, emergency AI bug fixes, safe patch diffs, and custom AI guardrails with zero monthly subscription.',
+          freeTierName: 'Free Live Demo & OSS CLI',
+          freeTierPrice: 'Free · MIT',
+          freeF1: '6 Core Rules in Browser Live Demo (20 rules in local Node.js CLI)',
+          freeF2: 'Instant 0–100 Health Score & Severity Breakdown',
+          freeF3: '100% Local & Offline Execution (Zero Cloud Uploads)',
+          freeF4: 'Basic Markdown Fix Prompt Export (CLI)',
+          proTierName: 'PatchZero Local Pro (5-in-1 Studio)',
+          proTierPrice: 'One-Time · No Sub',
+          proF1: '<strong>+18 Deep Scan Rules (24 Total)</strong> — SQLi, Shell Injection, TLS Bypass, React useEffect Loops, .env Leaks & more',
+          proF2: '<strong>15 AI App Failure Emergency Rescue</strong> — Instant root-cause playbooks for hydration, CORS, auth, DB & deploy crashes',
+          proF3: '<strong>Before / After Safe Patch Code</strong> — Copy-paste production-ready secure replacements for every finding',
+          proF4: '<strong>AI Guardrail Builder</strong> — Generate .cursorrules / CLAUDE.md / system prompts so AI stops repeating bugs',
+          lineLabel: 'Line',
+          fixPrefix: 'Fix: ',
+          linesLabel: 'lines',
+          charsLabel: 'chars',
+          gradePrefix: 'Grade '
+        },
+        kr: {
+          navBadge: '무료 라이브 데모',
+          navPrivacy: '100% 브라우저 로컬 실행 · 서버 전송 0%',
+          heroEyebrow: '설치 없는 브라우저 즉시 체험 · PatchZero 스캔 엔진',
+          heroTitle: 'AI가 80%까지 만들어준 코드.<br/>망가진 20%를 지금 바로 스캔하세요.',
+          heroSub: 'Cursor, Claude, ChatGPT가 작성한 코드를 아래에 붙여넣으면 6가지 핵심 보안·장애 규칙을 브라우저에서 즉시 검사합니다. 코드는 외부로 절대 전송되지 않습니다.',
+          trust1: '핵심 무료 규칙 6종 실시간 실행',
+          trust2: '0~100점 Health Score',
+          trust3: '외부 API 호출 0회',
+          editorTitle: '소스 코드 입력',
+          btnLoadVuln: '⚡ 취약한 AI 코드 불러오기',
+          btnLoadClean: '✓ 안전한 코드',
+          btnClear: '지우기',
+          editorPlaceholder: '// AI가 생성한 JS / TS / React / Firestore 규칙 코드를 붙여넣으세요...\n// 또는 상단의 "취약한 AI 코드 불러오기" 버튼을 눌러 6종 탐지를 즉시 체험하세요.',
+          editorHint: '코드를 입력하거나 붙여넣으면 실시간으로 자동 스캔됩니다.',
+          reportTitle: '실시간 보안 & 건강도 리포트',
+          ruleCoverage: '6 / 24 규칙 활성',
+          healthLabel: '건강 점수',
+          summaryEmpty: '코드를 붙여넣거나 취약한 AI 샘플을 불러와 보안 위험을 점검하세요.',
+          summaryClean: '6가지 핵심 무료 보안 규칙을 모두 통과했습니다.',
+          summaryIssues: '핵심 규칙 {r}개에서 총 {n}건의 위험이 탐지되었습니다. 배포 전 치명적 항목을 수정하세요.',
+          emptyTitle: '탐지된 취약점이 없습니다',
+          emptySub: '6가지 핵심 무료 규칙을 모두 통과했습니다. 취약한 샘플로 테스트하거나 CLI / Pro 스튜디오로 24종 심층 진단을 실행해 보세요.',
+          teaserText: '나머지 18종 심층 스캔 규칙 + 15대 AI 앱 장애 긴급 수리가 필요하신가요?',
+          teaserLink: 'Pro 비교 보기 ↓',
+          proTitle: 'PatchZero Local Pro로 업그레이드',
+          proSub: '월 구독료 0원, 단 한 번의 구매로 24종 심층 스캔·15대 AI 앱 장애 긴급 수리·Before/After 안전 패치 코드·AI 가드레일 빌더까지 5-in-1 로컬 웹 스튜디오를 소유하세요.',
+          freeTierName: '무료 라이브 데모 & 오픈소스 CLI',
+          freeTierPrice: '무료 · MIT',
+          freeF1: '브라우저 데모 핵심 6종 규칙 (로컬 Node.js CLI 20종 규칙)',
+          freeF2: '0~100점 Health Score 및 심각도별 실시간 집계',
+          freeF3: '100% 로컬·오프라인 실행 (코드 외부 유출 0%)',
+          freeF4: '기본 Markdown 수리 프롬프트 생성 (CLI)',
+          proTierName: 'PatchZero Local Pro (5-in-1 스튜디오)',
+          proTierPrice: '평생 소장 · 월 구독 0원',
+          proF1: '<strong>나머지 18종 심층 스캔 규칙 (총 24종)</strong> — SQL 인젝션, 쉘 인젝션, TLS 우회, React useEffect 무한루프, .env 노출 등',
+          proF2: '<strong>15대 AI 앱 장애 긴급 수리</strong> — 하이드레이션, CORS, 인증, DB, 배포 장애 원인 즉시 역추적 & 수리 플레이북',
+          proF3: '<strong>Before / After 안전 패치 코드</strong> — 탐지된 취약점마다 복사해 바로 적용하는 안전한 프로덕션 패치 제공',
+          proF4: '<strong>AI 가드레일 빌더</strong> — AI가 같은 실수를 반복하지 않도록 .cursorrules / CLAUDE.md 규칙 자동 생성',
+          lineLabel: '줄',
+          fixPrefix: '권장 조치: ',
+          linesLabel: '줄',
+          charsLabel: '자',
+          gradePrefix: '등급 '
+        }
+      };
+
+      var PLACEHOLDER_SECRET_RE = /(?:your[_-]?api[_-]?key|example|placeholder|changeme|dummy|replace[_-]?me|xxx+|process\.env|import\.meta\.env)/i;
+
+      function maskSecret(str) {
+        if (str.length <= 12) return str.slice(0, 4) + '****';
+        return str.slice(0, 8) + '****' + str.slice(-4);
+      }
+
+      function indexToLine(content, index) {
+        var line = 1;
+        for (var i = 0; i < index && i < content.length; i++) {
+          if (content.charCodeAt(i) === 10) line++;
+        }
+        return line;
+      }
+
+      function deduplicateByLine(content, matches) {
+        var seen = {};
+        var result = [];
+        for (var i = 0; i < matches.length; i++) {
+          var m = matches[i];
+          var line = m.line || indexToLine(content, m.index);
+          if (!seen[line]) {
+            seen[line] = true;
+            result.push({ line: line, match: m.match });
+          }
+        }
+        return result;
+      }
+
+      var CORE_RULES = [
+        {
+          id: 'PZ001',
+          shortLabel: 'API Key',
+          severity: 'critical',
+          weight: 22,
+          en: {
+            title: 'Exposed API Key or Secret Token',
+            desc: 'Hardcoded third-party API key or secret token found in source code.',
+            fix: 'Move secrets into environment variables (process.env.API_KEY), add .env to .gitignore, and rotate the exposed key.'
+          },
+          kr: {
+            title: '노출된 API 키 / 시크릿 토큰',
+            desc: '소스 코드에 외부 서비스 API 키나 시크릿 토큰이 하드코딩되어 있습니다.',
+            fix: '환경변수(process.env.API_KEY)로 분리하고 .env를 .gitignore에 추가한 뒤 노출된 키를 즉시 폐기·재발급하세요.'
+          },
+          scan: function (content) {
+            var patterns = [
+              /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/g,
+              /\bAIza[0-9A-Za-z_-]{20,}\b/g,
+              /\bghp_[0-9A-Za-z]{20,}\b/g,
+              /\bAKIA[0-9A-Z]{16}\b/g,
+              /\b(?:sk|pk)_live_[0-9A-Za-z]{16,}\b/g,
+              /\b(?:API_KEY|SECRET_KEY|ACCESS_TOKEN|PRIVATE_KEY|OPENAI_API_KEY|GEMINI_API_KEY)\s*[:=]\s*['"][A-Za-z0-9_\-/+=]{12,}['"]/gi
+            ];
+            var hits = [];
+            for (var p = 0; p < patterns.length; p++) {
+              var re = patterns[p];
+              var match;
+              while ((match = re.exec(content)) !== null) {
+                if (PLACEHOLDER_SECRET_RE.test(match[0])) continue;
+                hits.push({ index: match.index, match: maskSecret(match[0]) });
+              }
+            }
+            return deduplicateByLine(content, hits);
+          }
+        },
+        {
+          id: 'PZ002',
+          shortLabel: 'Firestore if true',
+          severity: 'critical',
+          weight: 22,
+          en: {
+            title: 'Open Firestore Security Rules (if true)',
+            desc: 'Firestore rules allow unrestricted public read/write access to anyone on the internet.',
+            fix: 'Require authentication (request.auth != null) and verify ownership (request.auth.uid == resource.data.userId).'
+          },
+          kr: {
+            title: '전면 개방된 Firestore 보안 규칙 (if true)',
+            desc: '인터넷의 누구나 데이터베이스를 무제한 읽기·쓰기할 수 있도록 열려 있습니다.',
+            fix: 'request.auth != null 인증 검사와 문서 소유자 확인(request.auth.uid == resource.data.userId)을 반드시 추가하세요.'
+          },
+          regex: /allow\s+(?:read\s*,\s*write|write)\s*:\s*if\s+true\b/gi
+        },
+        {
+          id: 'PZ004',
+          shortLabel: 'eval()',
+          severity: 'critical',
+          weight: 20,
+          en: {
+            title: 'Dynamic Code Execution (eval / new Function)',
+            desc: 'eval() or new Function() executes arbitrary strings as code, opening critical XSS/RCE vectors.',
+            fix: 'Replace eval() with JSON.parse(), a safe expression parser, or an explicit allowlist lookup map.'
+          },
+          kr: {
+            title: '동적 코드 실행 (eval / new Function)',
+            desc: 'eval() 또는 new Function()은 임의의 문자열을 코드로 실행하여 치명적인 XSS/원격 코드 실행(RCE)을 유발합니다.',
+            fix: 'JSON.parse(), 안전한 수식 파서, 또는 허용된 연산만 매핑한 객체 테이블로 교체하세요.'
+          },
+          regex: /\b(?:eval\s*\(|new\s+Function\s*\()/g
+        },
+        {
+          id: 'PZ006',
+          shortLabel: 'dangerouslySetInnerHTML',
+          severity: 'high',
+          weight: 14,
+          en: {
+            title: 'Raw HTML Injection (XSS Risk)',
+            desc: 'Injecting unsanitized HTML via dangerouslySetInnerHTML, v-html, or innerHTML enables XSS attacks.',
+            fix: 'Render plain text (JSX text / textContent) or sanitize HTML with DOMPurify before rendering.'
+          },
+          kr: {
+            title: '원시 HTML 삽입 (XSS 취약점)',
+            desc: 'dangerouslySetInnerHTML, v-html, innerHTML로 검증 없는 HTML을 삽입하면 스크립트 탈취(XSS) 공격에 노출됩니다.',
+            fix: '일반 텍스트(JSX 텍스트 / textContent)로 렌더링하거나 DOMPurify로 HTML을 정화한 뒤 출력하세요.'
+          },
+          regex: /\b(?:dangerouslySetInnerHTML|v-html)\b|\.innerHTML\s*=/g
+        },
+        {
+          id: 'PZ007',
+          shortLabel: "cors('*')",
+          severity: 'high',
+          weight: 12,
+          en: {
+            title: 'Wildcard CORS Policy (*)',
+            desc: 'Allowing all origins (*) exposes API endpoints to unauthorized cross-origin requests.',
+            fix: 'Replace "*" with an explicit allowlist of trusted frontend domains loaded from environment variables.'
+          },
+          kr: {
+            title: '와일드카드 CORS 정책 (*)',
+            desc: '모든 도메인(*)의 접근을 허용하면 인증 API나 내부 엔드포인트가 교차 출처 악용에 노출됩니다.',
+            fix: '와일드카드("*") 대신 환경변수에서 불러온 신뢰할 수 있는 도메인 허용 목록(Allowlist)으로 제한하세요.'
+          },
+          regex: /cors\s*\(\s*['"]\*['"]\s*\)|origin\s*:\s*['"]\*['"]|Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]\*['"]/gi
+        },
+        {
+          id: 'PZ013',
+          shortLabel: 'empty catch {}',
+          severity: 'medium',
+          weight: 10,
+          en: {
+            title: 'Empty catch {} Block Swallowing Errors',
+            desc: 'Silent catch blocks hide runtime exceptions and make AI-generated bugs nearly impossible to diagnose.',
+            fix: 'Log errors with context, show a visible error state to users, or rethrow the exception.'
+          },
+          kr: {
+            title: '에러를 삼키는 빈 catch {} 블록',
+            desc: '비어 있는 catch 블록은 런타임 오류를 조용히 숨겨 프로덕션 장애 원인을 추적할 수 없게 만듭니다.',
+            fix: '에러 로그를 기록하고 사용자에게 오류 상태를 표시하거나 상위 핸들러로 예외를 다시 던지세요.'
+          },
+          regex: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\/[^\n]*\s*)?\}/g
+        }
+      ];
+
+      var VULNERABLE_SAMPLE = [
+        '// AI-generated "vibe-coded" SaaS snippet (contains all 6 core vulnerabilities)',
+        '',
+        '// 1. Exposed API Key (PZ001)',
+        'const OPENAI_API_KEY = "sk-proj-9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d";',
+        '',
+        '// 2. Open Firestore Rules (PZ002)',
+        '/* firestore.rules',
+        'service cloud.firestore {',
+        '  match /databases/{database}/documents {',
+        '    match /{document=**} {',
+        '      allow read, write: if true;',
+        '    }',
+        '  }',
+        '}',
+        '*/',
+        '',
+        '// 3. Wildcard CORS Policy (PZ007)',
+        'app.use(cors("*"));',
+        '',
+        '// 4. Dynamic eval() Execution (PZ004)',
+        'export function calcPromoPrice(userFormula) {',
+        '  return eval(userFormula);',
+        '}',
+        '',
+        '// 5. Raw HTML XSS Injection (PZ006)',
+        'export function ProfileBio({ rawHtml }) {',
+        '  return <div dangerouslySetInnerHTML={{ __html: rawHtml }} />;',
+        '}',
+        '',
+        '// 6. Empty catch {} Swallowing Errors (PZ013)',
+        'export async function syncBilling(userId) {',
+        '  try {',
+        '    await fetch("/api/billing/" + userId);',
+        '  } catch (err) {',
+        '  }',
+        '}'
+      ].join('\n');
+
+      var CLEAN_SAMPLE = [
+        '// Hardened production-ready snippet (0 findings, 100/100 Health Score)',
+        '',
+        'const OPENAI_API_KEY = process.env.OPENAI_API_KEY;',
+        'const ALLOWED_ORIGINS = ["https://app.example.com"];',
+        '',
+        'app.use(cors({ origin: ALLOWED_ORIGINS }));',
+        '',
+        'export function ProfileBio({ bioText }) {',
+        '  return <p>{bioText}</p>;',
+        '}',
+        '',
+        'export async function syncBilling(userId) {',
+        '  try {',
+        '    const res = await fetch("/api/billing/" + encodeURIComponent(userId));',
+        '    if (!res.ok) throw new Error("Billing sync failed: " + res.status);',
+        '    return await res.json();',
+        '  } catch (err) {',
+        '    console.error("syncBilling error:", err);',
+        '    throw err;',
+        '  }',
+        '}'
+      ].join('\n');
+
+      var currentLang = 'en';
+
+      var codeInput = document.getElementById('codeInput');
+      var editorStats = document.getElementById('editorStats');
+      var rulesStrip = document.getElementById('rulesStrip');
+      var gaugeCircle = document.getElementById('gaugeCircle');
+      var scoreValue = document.getElementById('scoreValue');
+      var gradeBadge = document.getElementById('gradeBadge');
+      var scoreSummary = document.getElementById('scoreSummary');
+      var cntCritical = document.getElementById('cntCritical');
+      var cntHigh = document.getElementById('cntHigh');
+      var cntMedium = document.getElementById('cntMedium');
+      var findingsList = document.getElementById('findingsList');
+      var ruleCoverageBadge = document.getElementById('ruleCoverageBadge');
+      var btnLangEn = document.getElementById('btnLangEn');
+      var btnLangKr = document.getElementById('btnLangKr');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function scanCode(content) {
+        var findings = [];
+        var ruleHits = {};
+
+        for (var i = 0; i < CORE_RULES.length; i++) {
+          var rule = CORE_RULES[i];
+          var matches = [];
+
+          if (typeof rule.scan === 'function') {
+            matches = rule.scan(content);
+          } else if (rule.regex) {
+            var re = new RegExp(rule.regex.source, rule.regex.flags);
+            var rawHits = [];
+            var m;
+            while ((m = re.exec(content)) !== null) {
+              rawHits.push({ index: m.index, match: m[0].trim() });
+            }
+            matches = deduplicateByLine(content, rawHits);
+          }
+
+          if (matches.length > 0) {
+            ruleHits[rule.id] = matches.length;
+            for (var j = 0; j < matches.length; j++) {
+              findings.push({
+                rule: rule,
+                line: matches[j].line,
+                match: matches[j].match
+              });
+            }
+          }
+        }
+
+        var penalty = 0;
+        var counts = { critical: 0, high: 0, medium: 0 };
+        for (var k = 0; k < findings.length; k++) {
+          var f = findings[k];
+          counts[f.rule.severity] += 1;
+          penalty += f.rule.weight;
+        }
+
+        var score = Math.max(0, Math.min(100, 100 - penalty));
+        var grade = 'A';
+        var color = '#10b981';
+        if (score < 40) {
+          grade = 'F';
+          color = '#ef4444';
+        } else if (score < 60) {
+          grade = 'D';
+          color = '#f97316';
+        } else if (score < 75) {
+          grade = 'C';
+          color = '#f59e0b';
+        } else if (score < 90) {
+          grade = 'B';
+          color = '#38bdf8';
+        }
+
+        findings.sort(function (a, b) {
+          var order = { critical: 0, high: 1, medium: 2 };
+          if (order[a.rule.severity] !== order[b.rule.severity]) {
+            return order[a.rule.severity] - order[b.rule.severity];
+          }
+          return a.line - b.line;
+        });
+
+        return {
+          score: score,
+          grade: grade,
+          color: color,
+          counts: counts,
+          ruleHits: ruleHits,
+          findings: findings
+        };
+      }
+
+      function render() {
+        var t = I18N[currentLang];
+        var code = codeInput.value;
+        var lineCount = code.length === 0 ? 0 : code.split(/\r?\n/).length;
+        editorStats.textContent = lineCount + ' ' + t.linesLabel + ' · ' + code.length + ' ' + t.charsLabel;
+
+        var res = scanCode(code);
+
+        // Update 6 rule pills
+        var pillsHtml = '';
+        for (var i = 0; i < CORE_RULES.length; i++) {
+          var r = CORE_RULES[i];
+          var hitCount = res.ruleHits[r.id] || 0;
+          var cls = 'rule-pill';
+          var icon = '○';
+          if (hitCount > 0) {
+            cls += ' hit-' + r.severity;
+            icon = '✕';
+          } else if (code.trim().length > 0) {
+            cls += ' clean';
+            icon = '✓';
+          }
+          pillsHtml += '<span class="' + cls + '">' + icon + ' ' + r.id + ' · ' + escapeHtml(r.shortLabel) + (hitCount > 0 ? ' (' + hitCount + ')' : '') + '</span>';
+        }
+        rulesStrip.innerHTML = pillsHtml;
+
+        // Update SVG Gauge
+        var circumference = 289.03;
+        var offset = circumference - (circumference * res.score) / 100;
+        gaugeCircle.style.strokeDashoffset = String(offset);
+        gaugeCircle.style.stroke = res.color;
+        scoreValue.textContent = String(res.score);
+        scoreValue.style.color = res.color;
+
+        gradeBadge.textContent = t.gradePrefix + res.grade;
+        gradeBadge.style.background = res.color + '22';
+        gradeBadge.style.color = res.color;
+        gradeBadge.style.border = '1px solid ' + res.color + '55';
+
+        cntCritical.textContent = String(res.counts.critical);
+        cntHigh.textContent = String(res.counts.high);
+        cntMedium.textContent = String(res.counts.medium);
+
+        var distinctRules = Object.keys(res.ruleHits).length;
+        if (code.trim().length === 0) {
+          scoreSummary.textContent = t.summaryEmpty;
+        } else if (res.findings.length === 0) {
+          scoreSummary.textContent = t.summaryClean;
+        } else {
+          scoreSummary.textContent = t.summaryIssues
+            .replace('{n}', String(res.findings.length))
+            .replace('{r}', String(distinctRules));
+        }
+
+        // Update findings list
+        if (res.findings.length === 0) {
+          findingsList.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon" aria-hidden="true">' +
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' +
+              '</div>' +
+              '<strong style="display:block;color:#f4f4f5;margin-bottom:4px;">' + escapeHtml(t.emptyTitle) + '</strong>' +
+              '<span style="font-size:12.5px;">' + escapeHtml(t.emptySub) + '</span>' +
+            '</div>';
+          return;
+        }
+
+        var itemsHtml = '';
+        for (var j = 0; j < res.findings.length; j++) {
+          var f = res.findings[j];
+          var copy = f.rule[currentLang];
+          itemsHtml +=
+            '<article class="finding-item sev-' + f.rule.severity + '">' +
+              '<div class="finding-top">' +
+                '<div class="finding-id-title">' +
+                  '<span class="sev-tag ' + f.rule.severity + '">' + f.rule.severity + '</span>' +
+                  '<span>' + escapeHtml(f.rule.id) + ' · ' + escapeHtml(copy.title) + '</span>' +
+                '</div>' +
+                '<span class="line-tag">' + escapeHtml(t.lineLabel) + ' ' + f.line + '</span>' +
+              '</div>' +
+              '<div class="finding-snippet">' + escapeHtml(f.match) + '</div>' +
+              '<p class="finding-desc">' + escapeHtml(copy.desc) + '</p>' +
+              '<div class="finding-fix"><strong>' + escapeHtml(t.fixPrefix) + '</strong>' + escapeHtml(copy.fix) + '</div>' +
+            '</article>';
+        }
+        findingsList.innerHTML = itemsHtml;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'kr' ? 'kr' : 'en';
+        document.documentElement.lang = currentLang === 'kr' ? 'ko' : 'en';
+        btnLangEn.classList.toggle('active', currentLang === 'en');
+        btnLangKr.classList.toggle('active', currentLang === 'kr');
+
+        var t = I18N[currentLang];
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute('data-i18n');
+          if (t[key] !== undefined) {
+            nodes[i].innerHTML = t[key];
+          }
+        }
+        codeInput.placeholder = t.editorPlaceholder;
+        ruleCoverageBadge.textContent = t.ruleCoverage;
+        render();
+      }
+
+      btnLangEn.addEventListener('click', function () { applyLanguage('en'); });
+      btnLangKr.addEventListener('click', function () { applyLanguage('kr'); });
+
+      document.getElementById('btnLoadVuln').addEventListener('click', function () {
+        codeInput.value = VULNERABLE_SAMPLE;
+        render();
+      });
+
+      document.getElementById('btnLoadClean').addEventListener('click', function () {
+        codeInput.value = CLEAN_SAMPLE;
+        render();
+      });
+
+      document.getElementById('btnClear').addEventListener('click', function () {
+        codeInput.value = '';
+        render();
+        codeInput.focus();
+      });
+
+      codeInput.addEventListener('input', render);
+
+      // Initialize with vulnerable sample so first-time visitors immediately see live detection
+      codeInput.value = VULNERABLE_SAMPLE;
+      applyLanguage('en');
+    })();
+  </script>
+</body>
+</html>

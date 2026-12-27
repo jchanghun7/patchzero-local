@@ -6,6 +6,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 [![Dependencies: 0](https://img.shields.io/badge/Dependencies-0-success.svg)](#)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20in%20Browser-6366f1.svg)](https://jchanghun7.github.io/patchzero-local/)
+
+> 🌐 **Live Interactive Demo (No Install Required / 설치 없이 브라우저에서 즉시 체험)**: **[https://jchanghun7.github.io/patchzero-local/](https://jchanghun7.github.io/patchzero-local/)**
 
 `patchzero-local` is a **zero-dependency, MIT-licensed Node.js (ESM) CLI** that recursively scans your local codebase (automatically skipping `node_modules`, `.git`, build folders, and lockfiles), detects **20 common AI-generated ("vibe-coded") security vulnerabilities & production bugs**, scores your project from **0 to 100**, and generates a **copy-paste-ready Surgical Fix Prompt** for Cursor, Claude Code, Windsurf, GitHub Copilot, or ChatGPT.
 
@@ -107,6 +110,19 @@ npm test
 ```
 
 Runs the full `node:test` unit & CLI integration test suite with zero external test frameworks.
+
+---
+
+## OneSource Lab Open-Source Ecosystem / 원소스랩 오픈소스 생태계
+
+All tools are **100% local-first, zero-subscription, MIT-licensed** utilities built by [OneSource Lab](https://ctee.kr/place/onesourcelab):
+
+| Repository | Category | Description (EN / KR) | Live Demo / Repo |
+| :--- | :--- | :--- | :--- |
+| **[`onesource-studio`](https://github.com/jchanghun7/onesource-studio)** | Content OS | Local-first multi-channel content repurposing CLI & studio / 1인 크리에이터 멀티채널 콘텐츠 자동 변환 엔진 | [GitHub](https://github.com/jchanghun7/onesource-studio) |
+| **[`cashflow-local`](https://github.com/jchanghun7/cashflow-local)** | Finance OS | Offline bank/card CSV analyzer & cashflow runway calculator / 오프라인 가계부·사업자 현금흐름 분석기 | [GitHub](https://github.com/jchanghun7/cashflow-local) |
+| **[`quoteflow-local`](https://github.com/jchanghun7/quoteflow-local)** | Freelance OS | Zero-dependency freelance quote, invoice & margin calculator / 프리랜서 견적서·인보이스·수익성 자동 계산기 | [GitHub](https://github.com/jchanghun7/quoteflow-local) |
+| **[`patchzero-local`](https://github.com/jchanghun7/patchzero-local)** *(this repo)* | AI Code Rescue | Local AI ("vibe-coded") security scanner & surgical fix prompt CLI / AI 생성 코드 보안 취약점 로컬 스캐너 | [Live Demo](https://jchanghun7.github.io/patchzero-local/) · [GitHub](https://github.com/jchanghun7/patchzero-local) |
 
 ---
 
